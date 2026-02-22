@@ -1,0 +1,68 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+<style>
+.team-reqs-page { min-height: 100vh; background: #0f172a; padding: 40px 20px; color: #e2e8f0; }
+.team-reqs-nav { display: flex; justify-content: space-between; align-items: center; padding: 0 20px 24px; max-width: 700px; margin: 0 auto; }
+.team-reqs-nav .nav-logo { font-size: 24px; font-weight: bold; color: white; }
+.team-reqs-nav a { color: #94a3b8; margin-left: 16px; }
+.team-reqs-nav a.btn { padding: 8px 16px; background: #3b82f6; border-radius: 6px; color: white; }
+.team-reqs-header { margin-bottom: 24px; max-width: 700px; margin-left: auto; margin-right: auto; }
+.team-reqs-header h1 { font-size: 24px; color: white; margin: 0 0 4px 0; }
+.team-reqs-header p { color: #94a3b8; margin: 0; font-size: 14px; }
+.team-reqs-list { max-width: 700px; margin: 0 auto; }
+.req-card {
+  background: #1e293b;
+  padding: 18px 20px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.req-card .user-info h3 { margin: 0 0 4px 0; font-size: 16px; color: white; }
+.req-card .user-info .skills { font-size: 13px; color: #94a3b8; }
+.req-card .actions { display: flex; gap: 8px; }
+.req-card button { padding: 8px 14px; border: none; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
+.req-card .btn-approve { background: #059669; color: white; }
+.req-card .btn-reject { background: #475569; color: white; }
+.req-card button:disabled { opacity: 0.6; cursor: not-allowed; }
+.empty-reqs { text-align: center; color: #94a3b8; padding: 40px 20px; }
+</style>
+<div class="team-reqs-page">
+  <header class="team-reqs-nav">
+    <a href="/teamforge" class="nav-logo"><i class="fa-solid fa-hand-holding-hand"></i> TeamForge</a>
+    <nav>
+      <% if (isTeamOwner) { %><a href="/join-requests">Join requests</a><% } %>
+      <a href="/teamforge">Home</a>
+      <a href="/logout" class="btn">Logout</a>
+    </nav>
+  </header>
+  <div class="team-reqs-header">
+    <h1><%= team.teamName %> – join requests</h1>
+    <p><a href="/join-requests" style="color: #3b82f6;">← Back to all</a></p>
+  </div>
+  <div class="team-reqs-list">
+    <% if (!requests || requests.length === 0) { %>
+    <div class="empty-reqs">No pending join requests.</div>
+    <% } else {
+      requests.forEach(req => {
+        const u = req.user || {};
+    %>
+    <div class="req-card" data-request-id="<%= req._id %>">
+      <div class="user-info">
+        <h3><%= u.name %></h3>
+        <p class="skills"><%= (u.skills || []).join(', ') || '—' %></p>
+      </div>
+      <div class="actions">
+        <form method="post" action="/teams/<%= team._id %>/join-requests/<%= req._id %>/approve" style="display:inline;">
+          <button type="submit" class="btn-approve">Approve</button>
+        </form>
+        <form method="post" action="/teams/<%= team._id %>/join-requests/<%= req._id %>/reject" style="display:inline;">
+          <button type="submit" class="btn-reject">Reject</button>
+        </form>
+      </div>
+    </div>
+    <% }); } %>
+  </div>
+</div>

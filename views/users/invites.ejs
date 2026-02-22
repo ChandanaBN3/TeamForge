@@ -1,0 +1,163 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+<style>
+.invites-page { min-height: 100vh; background: #0f172a; padding: 40px 20px; color: #e2e8f0; }
+.invites-nav { display: flex; justify-content: space-between; align-items: center; padding: 0 20px 24px; max-width: 1000px; margin: 0 auto; }
+.invites-nav .nav-logo { font-size: 24px; font-weight: bold; color: white; }
+.invites-nav a { color: #94a3b8; margin-left: 16px; }
+.invites-nav a.btn { padding: 8px 16px; background: #3b82f6; border-radius: 6px; color: white; }
+.invites-header { text-align: center; margin-bottom: 32px; }
+.invites-header h1 { font-size: 32px; color: white; margin: 0 0 8px 0; }
+.invites-header p { color: #94a3b8; margin: 0; }
+.invites-list { max-width: 700px; margin: 0 auto; }
+.invite-card {
+  background: #1e293b;
+  padding: 22px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.invite-card .team-info { flex: 1; min-width: 200px; }
+.invite-card h3 { margin: 0 0 6px 0; font-size: 18px; color: white; }
+.invite-card .team-domain { color: #3b82f6; font-size: 13px; margin-bottom: 8px; }
+.invite-card .project-idea { font-size: 13px; color: #94a3b8; margin: 0; }
+.invite-actions { display: flex; gap: 10px; flex-shrink: 0; }
+.invite-actions button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.invite-actions .btn-accept { background: #059669; color: white; }
+.invite-actions .btn-accept:hover:not(:disabled) { background: #047857; }
+.invite-actions .btn-reject { background: #334155; color: #e2e8f0; }
+.invite-actions .btn-reject:hover:not(:disabled) { background: #475569; }
+.invite-actions button:disabled { opacity: 0.6; cursor: not-allowed; }
+.empty-invites { text-align: center; color: #94a3b8; padding: 48px 20px; }
+.toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 1000; }
+.toast { padding: 14px 20px; border-radius: 10px; font-size: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); margin-top: 8px; }
+.toast.success { background: #059669; color: white; }
+.toast.error { background: #dc2626; color: white; }
+</style>
+
+<div class="invites-page">
+  <header class="invites-nav">
+    <a href="/teamforge" class="nav-logo"><i class="fa-solid fa-hand-holding-hand"></i> TeamForge</a>
+    <nav>
+      <a href="/teamforge">Home</a>
+      <a href="/community">Community</a>
+      <a href="/invites">My Invites<span class="nav-badge" data-badge="invites"></span></a>
+      <% if (isTeamOwner) { %><a href="/join-requests">Join requests<span class="nav-badge" data-badge="join-requests"></span></a><% } %>
+      <a href="/logout" class="btn">Logout</a>
+    </nav>
+  </header>
+
+  <div class="invites-header">
+    <h1>My Invites</h1>
+    <p>Team invitations sent to you</p>
+  </div>
+
+  <div class="invites-list">
+    <% if (!invites || invites.length === 0) { %>
+    <div class="empty-invites">
+      <p>You have no pending invites.</p>
+      <a href="/community" style="color: #3b82f6;">Browse community</a>
+    </div>
+    <% } else {
+      invites.forEach(inv => {
+        const team = inv.team || {};
+    %>
+    <div class="invite-card" data-invite-id="<%= inv._id %>">
+      <div class="team-info">
+        <h3><%= team.teamName || 'Team' %></h3>
+        <p class="team-domain"><%= team.projectDomain || '' %></p>
+        <% if (team.projectIdea) { %><p class="project-idea"><%= team.projectIdea %></p><% } %>
+      </div>
+      <div class="invite-actions">
+        <button type="button" class="btn-accept" data-invite-id="<%= inv._id %>">Accept</button>
+        <button type="button" class="btn-reject" data-invite-id="<%= inv._id %>">Reject</button>
+      </div>
+    </div>
+    <% }); } %>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+<script>
+(function() {
+  var container = document.getElementById('toast-container');
+  function showToast(msg, type) {
+    var el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(function() { el.remove(); }, 4000);
+  }
+  function removeCard(inviteId) {
+    var card = document.querySelector('.invite-card[data-invite-id="' + inviteId + '"]');
+    if (card) card.remove();
+    var list = document.querySelector('.invites-list');
+    if (list && !list.querySelector('.invite-card')) {
+      list.innerHTML = '<div class="empty-invites"><p>You have no pending invites.</p><a href="/community" style="color: #3b82f6;">Browse community</a></div>';
+    }
+  }
+  document.querySelectorAll('.btn-accept').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var id = btn.getAttribute('data-invite-id');
+      var rejectBtn = document.querySelector('.btn-reject[data-invite-id="' + id + '"]');
+      btn.disabled = true;
+      if (rejectBtn) rejectBtn.disabled = true;
+      fetch('/invites/' + id + '/accept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: '{}' })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.success) {
+            showToast('You joined the team.', 'success');
+            removeCard(id);
+          } else {
+            btn.disabled = false;
+            if (rejectBtn) rejectBtn.disabled = false;
+            showToast(data.error === 'already_in_team' ? 'You are already in a team.' : (data.error || 'Failed to accept.'), 'error');
+          }
+        })
+        .catch(function() {
+          btn.disabled = false;
+          if (rejectBtn) rejectBtn.disabled = false;
+          showToast('Something went wrong.', 'error');
+        });
+    });
+  });
+  document.querySelectorAll('.btn-reject').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var id = btn.getAttribute('data-invite-id');
+      var acceptBtn = document.querySelector('.btn-accept[data-invite-id="' + id + '"]');
+      btn.disabled = true;
+      if (acceptBtn) acceptBtn.disabled = true;
+      fetch('/invites/' + id + '/reject', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: '{}' })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.success) {
+            showToast('Invite declined.', 'success');
+            removeCard(id);
+          } else {
+            btn.disabled = false;
+            if (acceptBtn) acceptBtn.disabled = false;
+            showToast(data.error || 'Failed to reject.', 'error');
+          }
+        })
+        .catch(function() {
+          btn.disabled = false;
+          if (acceptBtn) acceptBtn.disabled = false;
+          showToast('Something went wrong.', 'error');
+        });
+    });
+  });
+})();
+</script>

@@ -1,0 +1,99 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+<%
+  const score = team.readinessScore != null ? Number(team.readinessScore) : null;
+  const scoreClass = score != null ? (score < 40 ? 'readiness-red' : score <= 70 ? 'readiness-yellow' : 'readiness-green') : '';
+%>
+<style>
+.team-detail-page { min-height: 100vh; background: #0f172a; padding: 40px 20px; color: #e2e8f0; }
+.team-detail-nav { display: flex; justify-content: space-between; align-items: center; padding: 0 20px 24px; max-width: 800px; margin: 0 auto; }
+.team-detail-nav .nav-logo { font-size: 24px; font-weight: bold; color: white; }
+.team-detail-nav a { color: #94a3b8; margin-left: 16px; }
+.team-detail-nav a.btn { padding: 8px 16px; background: #3b82f6; border-radius: 6px; color: white; }
+.team-detail-card { max-width: 800px; margin: 0 auto; background: #1e293b; padding: 32px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+.team-detail-card h1 { margin: 0 0 8px 0; font-size: 28px; color: white; }
+.team-detail-card .domain { color: #3b82f6; font-size: 15px; margin-bottom: 16px; }
+.team-detail-card .section { margin-bottom: 20px; }
+.team-detail-card .section h3 { font-size: 14px; color: #94a3b8; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.05em; }
+.team-detail-card .skill-badge { display: inline-block; background: #0f172a; color: #e2e8f0; padding: 5px 12px; border-radius: 20px; font-size: 13px; margin: 3px 5px 3px 0; border: 1px solid #334155; }
+/* Readiness on detail: larger circular progress */
+.readiness-detail { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #334155; }
+.readiness-detail .readiness-circle {
+  width: 72px; height: 72px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 700; color: #0f172a;
+  background: conic-gradient(currentColor calc(var(--p, 0) * 1%), #334155 0);
+  flex-shrink: 0;
+}
+.readiness-detail .readiness-circle::before {
+  content: ''; position: absolute;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: #1e293b; z-index: 0;
+}
+.readiness-detail .readiness-circle span { position: relative; z-index: 1; }
+.readiness-detail .readiness-circle.readiness-red { color: #ef4444; }
+.readiness-detail .readiness-circle.readiness-yellow { color: #eab308; }
+.readiness-detail .readiness-circle.readiness-green { color: #22c55e; }
+.readiness-detail .readiness-circle { position: relative; }
+.readiness-detail .readiness-label { color: #94a3b8; font-size: 14px; }
+.readiness-detail .readiness-label strong { color: #e2e8f0; }
+</style>
+
+<div class="team-detail-page">
+  <header class="team-detail-nav">
+    <a href="/teamforge" class="nav-logo"><i class="fa-solid fa-hand-holding-hand"></i> TeamForge</a>
+    <nav>
+      <a href="/teamforge">Home</a>
+      <a href="/community">Community</a>
+      <% if (currentUser) { %><a href="/invites">My Invites</a><% if (isTeamOwner) { %><a href="/join-requests">Join requests</a><% } %><a href="/logout" class="btn">Logout</a><% } else { %><a href="/login" class="btn">Login</a><% } %>
+    </nav>
+  </header>
+
+  <div class="team-detail-card">
+    <h1><%= team.teamName %></h1>
+    <p class="domain"><%= team.projectDomain || '' %></p>
+
+    <% if (score != null) { %>
+    <div class="readiness-detail">
+      <div class="readiness-circle <%= scoreClass %>" style="--p: <%= score %>"><span><%= score %></span></div>
+      <div class="readiness-label"><strong>Team Readiness Score</strong><br>Red &lt;40 · Yellow 40–70 · Green &gt;70</div>
+    </div>
+    <% } %>
+
+    <% if (team.projectIdea) { %>
+    <div class="section">
+      <h3>Project idea</h3>
+      <p style="margin:0;color:#cbd5e1;"><%= team.projectIdea %></p>
+    </div>
+    <% } %>
+
+    <div class="section">
+      <h3>Required skills</h3>
+      <% (team.requiredSkills || []).forEach(skill => { %><span class="skill-badge"><%= skill %></span><% }) %>
+      <% if (!team.requiredSkills || !team.requiredSkills.length) { %><span class="skill-badge">—</span><% } %>
+    </div>
+
+    <div class="section">
+      <h3>Required availability</h3>
+      <p style="margin:0;"><%= team.requiredAvailability || '—' %></p>
+    </div>
+
+    <div class="section">
+      <h3>Members (<%= (team.members || []).length %>)<% if (team.membersRequired) { %> / <%= team.membersRequired %><% } %></h3>
+      <% (team.members || []).forEach(m => { %>
+      <div style="margin-bottom:8px;color:#cbd5e1;"><%= m.name %><% if (m.role) { %> · <%= m.role %><% } %><% if (m.skills && m.skills.length) { %> · <%= m.skills.join(', ') %><% } %></div>
+      <% }) %>
+      <% if (!team.members || !team.members.length) { %><p style="margin:0;color:#94a3b8;">No members yet.</p><% } %>
+    </div>
+
+    <% if (currentUser) {
+      const isOwner = team.createdBy && team.createdBy.toString() === currentUser._id.toString();
+      const isMember = team.members && team.members.some(m => m._id && m._id.toString() === currentUser._id.toString());
+    %>
+    <% if (!isOwner && !isMember) { %>
+    <form method="post" action="/teams/<%= team._id %>/join" style="margin-top:20px;">
+      <button type="submit" class="join-team-btn">Join Team</button>
+    </form>
+    <% } %>
+    <% } %>
+  </div>
+</div>

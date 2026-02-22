@@ -1,0 +1,49 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+<style>
+.join-reqs-page { min-height: 100vh; background: #0f172a; padding: 40px 20px; color: #e2e8f0; }
+.join-reqs-nav { display: flex; justify-content: space-between; align-items: center; padding: 0 20px 24px; max-width: 700px; margin: 0 auto; }
+.join-reqs-nav .nav-logo { font-size: 24px; font-weight: bold; color: white; }
+.join-reqs-nav a { color: #94a3b8; margin-left: 16px; }
+.join-reqs-nav a.btn { padding: 8px 16px; background: #3b82f6; border-radius: 6px; color: white; }
+.join-reqs-header { text-align: center; margin-bottom: 28px; }
+.join-reqs-header h1 { font-size: 28px; color: white; margin: 0 0 6px 0; }
+.join-reqs-header p { color: #94a3b8; margin: 0; }
+.join-reqs-list { max-width: 700px; margin: 0 auto; }
+.join-reqs-list a {
+  display: block;
+  background: #1e293b;
+  padding: 18px 20px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  color: white;
+  text-decoration: none;
+  transition: 0.2s;
+}
+.join-reqs-list a:hover { background: #334155; }
+.join-reqs-list a span { float: right; background: #3b82f6; color: white; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+.empty-reqs { text-align: center; color: #94a3b8; padding: 40px 20px; }
+</style>
+<div class="join-reqs-page">
+  <header class="join-reqs-nav">
+    <a href="/teamforge" class="nav-logo"><i class="fa-solid fa-hand-holding-hand"></i> TeamForge</a>
+    <nav>
+      <a href="/teamforge">Home</a>
+      <a href="/community">Community</a>
+      <a href="/invites">My Invites</a>
+      <% if (isTeamOwner) { %><a href="/join-requests">Join requests</a><% } %>
+      <a href="/logout" class="btn">Logout</a>
+    </nav>
+  </header>
+  <div class="join-reqs-header">
+    <h1>Join requests</h1>
+    <p>Teams with pending join requests</p>
+  </div>
+  <div class="join-reqs-list">
+    <% if (!teamsWithCount || teamsWithCount.length === 0) { %>
+    <div class="empty-reqs">No pending join requests for your teams.</div>
+    <% } else {
+      teamsWithCount.forEach(t => { %>
+    <a href="/teams/<%= t._id %>/requests"><%= t.teamName %><span><%= t.pendingCount %></span></a>
+    <% }); } %>
+  </div>
+</div>

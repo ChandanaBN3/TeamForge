@@ -1,0 +1,93 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+<style>
+    /* ============================ */
+/*        CHOICES PAGE          */
+/* ============================ */
+
+.choices-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #0f172a;
+    padding: 40px 20px;
+}
+
+.choices-container {
+    text-align: center;
+}
+
+.choices-container h1 {
+    font-size: 32px;
+    color: white;
+    margin-bottom: 10px;
+}
+
+.choices-container p {
+    color: #94a3b8;
+    margin-bottom: 40px;
+    font-size: 18px;
+}
+
+.choices-grid {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.choice-card {
+    background: #1e293b;
+    padding: 30px;
+    width: 260px;
+    border-radius: 14px;
+    text-decoration: none;
+    color: white;
+    transition: 0.3s;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+}
+
+.choice-card h3 {
+    margin: 0 0 10px 0;
+    color: #3b82f6;
+    font-size: 22px;
+}
+
+.choice-card p {
+    font-size: 17px;
+    color: #cbd5e1;
+}
+
+.choice-card:hover {
+    transform: translateY(-6px);
+    background: #334155;
+}
+</style>
+
+<section class="choices-page">
+
+    <div class="choices-container">
+        <h1>What would you like to do?</h1>
+        <p>Select your next step in TeamForge</p>
+
+        <div class="choices-grid">
+
+            <a href="/create-team" class="choice-card">
+                <h3>Create a Team</h3>
+                <p>Start a new team and build your idea.</p>
+            </a>
+
+            <a href="/teamforge#community" class="choice-card">
+                <h3>Join a Team</h3>
+                <p>Browse existing teams and request to join.</p>
+            </a>
+
+            <a href="/teamforge" class="choice-card">
+                <h3>Recruit Members</h3>
+                <p>Find skilled members to complete your team.</p>
+            </a>
+
+        </div>
+    </div>
+
+</section>

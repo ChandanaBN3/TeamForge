@@ -1,0 +1,140 @@
+<% layout('/layouts/boilerplate.ejs') -%>
+<style>
+.signup-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #0f172a;
+    padding: 40px 20px;
+}
+
+.signup-card {
+    width: 420px;
+    background: #1e293b;
+    padding: 45px;
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+.signup-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.signup-header h1 {
+    margin: 0;
+    font-size: 28px;
+    color: white;
+}
+
+.signup-header p {
+    margin-top: 8px;
+    font-size: 18px;
+    color: #94a3b8;
+}
+
+/* Form Styling */
+.signup-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    font-size: 20px;
+    margin-bottom: 6px;
+    display: block;
+    color: #cbd5e1;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: white;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59,130,246,0.3);
+}
+
+/* Button */
+.signup-btn {
+    margin-top: 10px;
+    padding: 13px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.signup-btn:hover {
+    background: #2563eb;
+    transform: translateY(-2px);
+}
+
+/* Footer */
+.signup-footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+.signup-footer a {
+    color: #3b82f6;
+    font-weight: 500;
+}
+</style>
+<section class="signup-page">
+
+    <div class="signup-card">
+        <div class="signup-header">
+            <h1>Create Your Account</h1>
+            <p>Join the community and build your dream team.</p>
+        </div>
+
+        <form action="/signup" method="POST" class="signup-form">
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="name" placeholder="Enter your name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Create password" required>
+            </div>
+
+            <button type="submit" class="signup-btn">
+                Create Account
+            </button>
+
+        </form>
+
+        <div class="signup-footer">
+            Already have an account?
+            <a href="/login">Login</a>
+        </div>
+    </div>
+
+</section>
